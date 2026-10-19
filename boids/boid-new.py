@@ -6,7 +6,7 @@ pygame.init()                           # starte opp pygame
 size = width, height = 1520, 1040        # Bane
 clock = pygame.time.Clock()             # Klokka
 
-n = 200
+n = 1000
 
 black = (0,0,0)
 white = (255,255,255)
@@ -210,9 +210,6 @@ class boid(pygame.sprite.Sprite):
         if self.speed.length() > self.max_speed:
             self.speed.scale_to_length(self.max_speed)
 
-        # Update grid position
-        insert_into_grid(self, grid_s)
-
 # ==============
 # Simulation vars
 # ==============
@@ -241,6 +238,11 @@ screen = pygame.display.set_mode(size)
 
 instanser = make_boids(n, screen.get_width(), screen.get_height())
 
+# from new boids add them to the initial hash
+for b in instanser:
+
+    insert_into_grid(b, grid_s)
+
 running = True
 while running:
 
@@ -262,13 +264,20 @@ while running:
 
         pygame.draw.rect(screen, green, r, 1)
 
+        for b in v:
+
+            b.update_movement(v)
+
     spatial_hash = dict()
 
     for b in instanser:
-        b.update_movement(instanser)
 
-        pygame.draw.rect(screen, red, b.rect)
-        b.update()
+            pygame.draw.rect(screen, red, b.rect)
+
+            # Update grid position
+            insert_into_grid(b, grid_s)
+
+            b.update()
 
 
     pygame.display.flip()
