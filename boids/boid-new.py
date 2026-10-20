@@ -6,7 +6,7 @@ pygame.init()                           # starte opp pygame
 size = width, height = 1520, 1040        # Bane
 clock = pygame.time.Clock()             # Klokka
 
-n = 1000
+n = 1500
 
 black = (0,0,0)
 white = (255,255,255)
@@ -83,7 +83,7 @@ def insert_into_grid(boid, grid_s):
 
     spatial_hash[grid_coords] = grid
 
-grid_s = 80
+grid_s = 25
 
 # ==============
 # Boid Class
@@ -152,7 +152,7 @@ class boid(pygame.sprite.Sprite):
         elif pos[1] > self.screen.get_height() - self.wall_avoid_range:
             away_from_wall_y = -1
 
-        return pygame.math.Vector2(away_from_wall_x, away_from_wall_y) * 2.5
+        return pygame.math.Vector2(away_from_wall_x, away_from_wall_y) * 1
 
     def update_movement(self, other_boids):
         """
@@ -189,9 +189,9 @@ class boid(pygame.sprite.Sprite):
         if boids_in_range > 0:
 
             # Scale vectors
-            perceived_center = ((perceived_center / boids_in_range) - self_pos) * 0.001
-            perceived_velocity = (perceived_velocity / boids_in_range) - self.speed * 0.01
-            avoid_boid = avoid_boid * 1
+            perceived_center = ((perceived_center / boids_in_range) - self_pos) * 0.09
+            perceived_velocity = (perceived_velocity / boids_in_range) - self.speed * 0.1
+            avoid_boid = avoid_boid * 0.5
 
             # Boid perceived Center
             #pygame.draw.rect(screen, black, pygame.Rect(perceived_center, [5, 5]))
@@ -202,7 +202,7 @@ class boid(pygame.sprite.Sprite):
             self.speed = self.speed + perceived_center + perceived_velocity + avoid_boid
             #self.speed = self.speed + avoid_boid + dodge_movement
 
-        self.speed +=  dodge_movement
+        self.speed +=  dodge_movement * 0.5
 
         # Visualize Boid Sight Range
         #pygame.draw.circle(self.screen, black, self.get_pos_vector(), self.sight_range, 1)
@@ -243,7 +243,21 @@ for b in instanser:
 
     insert_into_grid(b, grid_s)
 
+check_directions= [
+    (1,0),
+    (1,-1),
+    (0,1),
+    (0,-1),
+    (1,1),
+    (-1,-1),
+    (-1, 0),
+    (-1, 1)
+]
+
 running = True
+counter = 0
+frame_between_update = 3
+
 while running:
 
     for event in pygame.event.get():
@@ -264,21 +278,40 @@ while running:
 
         pygame.draw.rect(screen, green, r, 1)
 
+        neighbor = []
+        # Finner nabo celler med boids i seg og passer med de som er i current cellen
+        for dir in check_directions:
+
+            xx = x + dir[0]
+            yy = y + dir[1]
+
+            #see if active cell
+            dd = spatial_hash.get((xx, yy), 0)
+
+            if dd != 0:
+
+                neighbor += dd
+
+        neighbor += v
+
         for b in v:
 
-            b.update_movement(v)
+            b.update_movement(neighbor)
 
-    spatial_hash = dict()
-
-    for b in instanser:
+            b.update()
 
             pygame.draw.rect(screen, red, b.rect)
+
+    if counter % frame_between_update == 0:
+
+        spatial_hash = dict()
+
+        for b in instanser:
 
             # Update grid position
             insert_into_grid(b, grid_s)
 
-            b.update()
-
+    counter += 1
 
     pygame.display.flip()
 
