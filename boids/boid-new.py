@@ -6,7 +6,7 @@ pygame.init()                           # starte opp pygame
 size = width, height = 1520, 1040        # Bane
 clock = pygame.time.Clock()             # Klokka
 
-n = 1500
+n = 2000
 
 black = (0,0,0)
 white = (255,255,255)
@@ -256,7 +256,7 @@ check_directions= [
 
 running = True
 counter = 0
-frame_between_update = 3
+frame_between_update = 2
 
 while running:
 
@@ -294,13 +294,25 @@ while running:
 
         neighbor += v
 
+        if len(neighbor) > 10:
+
+            new_sight_range = 30
+
+        else:
+
+            new_sight_range = 80
+
         for b in v:
+
+            b.sight_range = new_sight_range
 
             b.update_movement(neighbor)
 
             b.update()
 
             pygame.draw.rect(screen, red, b.rect)
+
+            b.sight_range = 80
 
     if counter % frame_between_update == 0:
 

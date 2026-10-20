@@ -20,3 +20,14 @@ Loop through each grid. Find neighoring grids that have boids in them
 
 To begin: Each boid in current grid looks at each boid the other grids and its own grid, do this for all
 
+=========
+
+Dynamic Spatial Hasing (DPS) [To get this idea a quadtree can be used, each split is done 4 ways, and then there exist quadtree algorithms for finding neighbors, tree traversal]
+
+Each grid has a designated number of boids it can contain. Say 10. Each grid then checks the neighoring grids (this is a hard part, how to find neighbors when grids are not canstant)
+
+(Perhaps its enough for boids to only look in their own grid) [This is correct if there is overlap between grids, where each grid can include boids twice such that they will be handled and updated correctly]
+
+Dynamic Reduction of Sight Range: If list of boids in grid is larger than say, 40 or some number the grid will impose a lower sight range, reduce the sight range of those boids, this does not change the number of boids to check, but it reduces the number of calculations.
+
+-> Look into quadtrees, look into Dynamic sight range
