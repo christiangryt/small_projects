@@ -1,0 +1,51 @@
+Hvertfall O(n) løsningen, tviler det er mulig å gjøre raskere. [for easy]
+
+For å ikke implementere et hashmap e.l. har jeg en liste med pekere til elementer jeg har telt hittil. Den er da maks 1000 stor. Dermed vher gang looper jeg over denne listen (gulp).
+
+1. Loop over liste
+2. Tell den
+3. Hent ut de 3 med flest occurances
+4. Profit
+
+det enkle og naive er å bare ta et tall, loope over arrayen, hvis det er ledig put den der og flytt den andre ned
+
+compare_to_array funksjon:
+
+  loop over array
+
+    hvis ledig plass; insert
+
+    eller hvis større;
+
+      hent ut nåværende verdi, plasser aktiv verdi der, fortsett løkken med forgje verdi.
+
+    ellers; fortsett
+
+Bruk ID så mye som mulig.
+
+Tell over gitt liste, ha array med MAX_VAL minne satt av. Increment er da O(1).
+
+Når man skal finne 3 største eller minste, lager man en liste med ID, når man sammenligner gjør man en LOOKUP av IDen i original tabellen, slipper 2 lister.
+
+teller fra 0 til MAX_VAL. Henter ut
+
+compare_to_array blir da:
+
+den har en liste med IDer.
+
+1. begynn med ID i mest signifikante plass (index 0)
+2. hent ut occurances fra table
+3. sammenlign med verdi fra gitt ID
+4. osv
+
+#############################
+
+Dag 2
+
+Hent ut nåværende index.
+
+Avstanden reist er lik mål index minus nåværende index.
+
+  Hvis resultatet er 0, betyr det lengden på listen.
+
+Fortsett ut hele programmet.

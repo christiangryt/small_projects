@@ -294,7 +294,7 @@ while running:
 
         neighbor += v
 
-        if len(neighbor) > 10:
+        if len(neighbor) > 20:
 
             new_sight_range = 30
 

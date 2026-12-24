@@ -1,0 +1,36 @@
+Del 2
+
+telle antall av hver bokstav?
+
+Antall r ganger 6 er optimalt.
+
+Fra der vil første være mindre, men alle like bokstaver etter det gir 6. Så HVERTFALL n-1 ganger 6 for neste bokstav helt ut rekke. Deretter blir det differenansen fra r til neste bokstav avhengig om de ikke er 0.
+
+Problemet er at det blir mye logikk som kan forenkles.
+
+Gjør som dag 1, allokerer nok til en ascii karakter (255 bytes elr no). Dermed kan jeg hente ut en bokstav, hente ut den indeksen, øke den telleren og fortsette.
+
+Pseudo kode:
+
+waypoints <- { roygbv }
+len_waypoints <- length(waypoints)
+
+inisialiser counts array[256] = {-1}
+start <- 'r'
+sum <- 0
+waypoint_counter <- index[start] { 'r' = 0 }
+waypoint_end <- ((waypoint_counter - 1) + len_waypoints) % len_waypoints
+
+While waypoint_counter != waypoint_end:
+
+  i <- int waypoints[waypoint_counter]
+
+  antall_way <- counts[i]
+
+  c <- bokstav (i) [ ascii ]
+
+  sum += distance (start, c)
+
+  sum += (antall_way - 1) * length(waypoints)
+
+  waypoint_counter <- ((waypoint_counter + 1) + len_waypoints) % len_waypoints
