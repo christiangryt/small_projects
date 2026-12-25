@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -69,10 +68,73 @@ int distance_between_waypoints(const char waypoints[], char current_char, char d
   return difference;
 }
 
+// Takes file reads CHAR for CHAR and increments value in integer array using ascii code (int) of the selected character
+//
+// fptr [file ptr]
+// Ptr to opened text file
+//
+// occurances [ptr to int array]
+//  Will use int value of read character to increment int at that location.
+//
 void count_occurances(FILE *fptr, int *occurances) {
 
+  // fgetc returns an int and not a char
+  int c;
 
+  // mens det er fler chars å lese
+  while ((c = fgetc(fptr)) != EOF) {
+    printf("%d har\n", c);
 
+    occurances[c] ++;
+
+  }
+}
+
+// Returns index of char in waypoints list
+// If not found return -1
+//
+// waypoints [constant array of chars]
+//  contains waypoints in a list. the order of the list is important and is the source of truth.
+//
+// c [char]
+//  the character we want the index of from waypoints
+//
+// len_waypoints [int]
+//  Length of waypoints list, best of my knowledge this is becuase when passing an array as a function parameter we get something like pointer decay?? where no matter what it ends up as int ** or something. At which point it is not possible to retrieve the original value.
+//
+// returns [int]
+//  if found return index, if not return -1
+//
+int index_waypoint_char(const char waypoints[], char c, int len_waypoints) {
+  // Hvert mulig waypoint
+  int i;
+  for (i = 0; i < len_waypoints; i++) {
+
+    // const fordi waypoints er definert som const
+    // refererer til waypoints fordi vi ikke bruker den som en array og ikke en pointer. ish
+    const char way = waypoints[i];
+
+    // compare chars
+    if (way == c) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+// Function that modifies an index and ensures its within the length of the array
+//
+// index [int]
+//  current position
+//
+// len_waypoints [int]
+//   length of array we are working with
+//
+// amount [int]
+// how much to add or subtract from index
+//
+int modulus_index_helper(int index, int len_waypoints, int amount) {
+  return ((index + amount) + len_waypoints) % len_waypoints;
 }
 
 int main(void) {
@@ -89,40 +151,31 @@ int main(void) {
     printf("Noe gikk galt.");
   }
 
-  // Masse vars for fil greiene
-  int c;
-  size_t n = 0;
-  char *code;
-  struct stat buffer;
-  int status;
-
-  // Henter ut fil informasjon
-  status = stat(fil, &buffer);
-
-  // Henter ut størrelsen på filen i Bytes.
-  long size = (intmax_t)buffer.st_size;
-
-  // Alloker minne for filen
-  code = malloc(size);
-
-  //printf("%jd\n", size);
-
-  // start på rød
-  char current = 'r';
-
-  // total sum
+  char current = 'r'; // start på rød
   int sum = 0;
+  int len_waypoints = sizeof(waypoints);
+
+  printf("%d\n", len_waypoints);
 
   // Les ut en og en bokstav
-  while ((c = fgetc(fptr)) != EOF) {
-    int diff = distance_between_waypoints(waypoints, current, c);
-    //printf("%c og %c har %d\n", current, c, diff);
-    printf("%d\n", c);
-    current = c;
-    sum += diff;
+  //while ((c = fgetc(fptr)) != EOF) {
+  //  int diff = distance_between_waypoints(waypoints, current, c);
+  //  //printf("%c og %c har %d\n", current, c, diff);
+  //  printf("%d\n", c);
+  //  current = c;
+  //  sum += diff;
+  //}
+
+  // telle waypoints
+  int occurances[256] = { [0 ... 255] = -1 };
+  count_occurances(fptr, occurances);
+
+  int waypoint_counter = index_waypoint_char(waypoints, 'c', len_waypoints);
+  int waypoint_end = modulus_index_helper(waypoint_counter, len_waypoints, -1);
+
+  while (waypoint_counter != waypoint_end) {
+
   }
 
-  //int diff = distance_between_waypoints(waypoints, 'v', 'b');
-
-  printf("Summen er %d\n", sum);
+  //printf("%zu\n", sizeof(waypoints));
 }
