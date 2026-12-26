@@ -33,4 +33,14 @@ While waypoint_counter != waypoint_end:
 
   sum += (antall_way - 1) * length(waypoints)
 
-  waypoint_counter <- ((waypoint_counter + 1) + len_waypoints) % len_waypoints
+  waypoint_counter <- ((waypoint_counter - 1) + len_waypoints) % len_waypoints
+
+#####################
+
+Jeg har misforstått oppgaven, man skal alltid velge det beste trekker fra der man er.
+
+Jeg begynner i r og 6 for alle de. Deretter kan jeg finne indexen til waypointet lengst unna current (-1) og å prøve seg frem til man finner en som
+
+Lengste valg er samme bokstav om mulig, deretter er det bokstaven bak meg fordi avstanden er 1 mindre enn den samme. Sånn fortsetter det.
+
+Begynne

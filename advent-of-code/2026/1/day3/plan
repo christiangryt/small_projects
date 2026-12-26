@@ -1,0 +1,7 @@
+Ettersom vi leter etter firkanter av typen like lange sider og like vinkler kan man ganske lett finne dem.
+
+Planen er, en teller jobber seg gjennom rutenettet til den finner et tre. En annen peker jobber seg da mot høyre til den og finner et tre, dermed har vi en avstand, en av firkanten vår sine sider. Dermed kan vi sjekke koordinatene (x+d, y), (x, y+d) og (x+d, y+d) hvor d er den første avnstanden etter et tre. Om ingen slike blir funnet er det ikke en firkant og pekeren fortsetter å telle.
+
+Fra første firkant teller den ut raden, og deretter går den første telleren en frem.
+
+Bada bing bada bom.

@@ -83,7 +83,7 @@ void count_occurances(FILE *fptr, int *occurances) {
 
   // mens det er fler chars å lese
   while ((c = fgetc(fptr)) != EOF) {
-    printf("%d har\n", c);
+    //printf("%d har\n", c);
 
     occurances[c] ++;
 
@@ -151,31 +151,58 @@ int main(void) {
     printf("Noe gikk galt.");
   }
 
+  // telle waypoints
+  // JEG INSTANSERTE LISTA MED -1 SOM ØDELA SUMMEN
+  int occurances[256] = { [0 ... 255] = 0 };
+  count_occurances(fptr, occurances);
+
   char current = 'r'; // start på rød
   int sum = 0;
   int len_waypoints = sizeof(waypoints);
 
-  printf("%d\n", len_waypoints);
+  int waypoint_counter = index_waypoint_char(waypoints, current, len_waypoints);
+  //int waypoint_end = modulus_index_helper(waypoint_counter, len_waypoints, -1);
+  int waypoint_end = waypoint_counter + 1;
+  int current_index = waypoint_counter;
 
-  // Les ut en og en bokstav
-  //while ((c = fgetc(fptr)) != EOF) {
-  //  int diff = distance_between_waypoints(waypoints, current, c);
-  //  //printf("%c og %c har %d\n", current, c, diff);
-  //  printf("%d\n", c);
-  //  current = c;
-  //  sum += diff;
-  //}
+  printf("Starting at index %d\n", waypoint_counter);
 
-  // telle waypoints
-  int occurances[256] = { [0 ... 255] = -1 };
-  count_occurances(fptr, occurances);
+  while (current_index != waypoint_end) {
 
-  int waypoint_counter = index_waypoint_char(waypoints, 'c', len_waypoints);
-  int waypoint_end = modulus_index_helper(waypoint_counter, len_waypoints, -1);
+    char c = waypoints[waypoint_counter];
+    int i = c; // ascii value of current char
 
-  while (waypoint_counter != waypoint_end) {
+    // ascii verdien er indexen
+    int antall_way = occurances[i];
 
+    // bare øk sum om det var slike waypoints i programmet
+    if (antall_way > 0) {
+
+      printf("  Character is %c with ascii %d and has %d counts\n", c, i, antall_way);
+
+      // (det er bare den første hvor alle n teller 6 mot summen)
+      // ellers er det avstanden
+
+      int diff = distance_between_waypoints(waypoints, current, c);
+      printf("  Fra %c til %c er det %d\n", current, c, diff);
+
+      sum += diff;
+
+      // ellers tar man 6 avstanden
+      sum += (antall_way - 1) * len_waypoints;
+
+      // update current pointer
+      current = c;
+      current_index = index_waypoint_char(waypoints, current, len_waypoints);
+
+      printf("After waypoint %c partial sum %d\n", c, sum);
+    }
+
+    // increment search counter
+    waypoint_counter = modulus_index_helper(waypoint_counter, len_waypoints, -1);
   }
+
+  printf("  Final sum is %d\n", sum);
 
   //printf("%zu\n", sizeof(waypoints));
 }
