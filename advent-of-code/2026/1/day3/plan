@@ -5,3 +5,66 @@ Planen er, en teller jobber seg gjennom rutenettet til den finner et tre. En ann
 Fra første firkant teller den ut raden, og deretter går den første telleren en frem.
 
 Bada bing bada bom.
+
+#######################
+Data struktur
+#######################
+
+Tenker umiddelbart en array per rad. Eneste blir memory management men det skal la seg gjøre absolutt. FORDEL blir at man lett kan hente ut rute d da det bare er en enkel array indeksering.
+
+Eventuelt lese den delen man bruker i minne. rett og slett hente ut den delen man skal jobbe med, kanskje ikke så lett så man tror? FORDEL slipper å tenke på minne management og jeg kan hente ut etter indeksering (no sånn pointer matte kanskje), men det er ikke sikkert det er så lett å bare indeksere som jeg tror.
+
+Siden puzzle input er linje basert trenger jeg ikke gjøre noe preprosessering med den, dermed er lettest å bare lese filen inn i minne.
+
+Tanke for å lese dataen fra filen inn i minne blir å hente ut størrelsen på filen, antall linjer [ dette vises ikke fra STAT funksjonen ]
+
+PLAN
+
+bruker getline() funksjonen.
+
+leser en hel linje inn i en buffer som dynamisk allokerer minne som trengs. Trenger liksom ikke å bry meg om allokering, hver linje lager en buffer og pointer som jeg plasserer inn i en array.
+
+fseek() flytter fil pekeren en gitt mengde bytes fremover. Ved å finne lengden på en linje (og det ser ut til at hver linje er like lang så kan jeg hente ut nøyaktig riktig karakter fra filen uten å måtte lese inn en hel en).
+
+PLAN PLAN
+
+Bruk fgetc til å telle antall characters i en rad i filen. Antar her da at hver linje faktisk er like lang. fgetc lar meg hente ut en karakter, sjekke om det er en escape sequence og hvis ikke øke telleren. Da kan jeg indeksere søk med karakter telleren, men den resulterende BYTE OFFSET blir avhengig av linje lengde og det er en triviell overgang mellom dem.
+
+########################
+Pseudo code av noe slag
+########################
+
+[ etter jeg har telt lengden på en linje ]
+
+nåværende.rad <- 0
+nåværende.kolonne <- 0
+mellomrom <- 1
+firkant <- 0
+linje_lendge <- get_line_length()
+
+while c <- get_character(nåværende) != EOF
+
+  mellomrom = 0
+
+  if c != #, continue
+
+  while nåværende.kolonne + mellomrom < linje_lendge
+
+    nabo <- get_character(nåværende + mellomrom)
+
+    if nabo == #
+
+      if sjekk_firkant(nåværende, mellomrom)
+
+        firkant++
+
+    mellomrom ++
+
+  nåværende.kolonne ++
+
+  if nåværende.kolonne == linje_lendge
+
+    nåværende.rad ++
+    nåværende.kolonne = 0
+
+  // antar her som noen har sagt at om man prøver å lese etter filen fører til at man EOF uansett
