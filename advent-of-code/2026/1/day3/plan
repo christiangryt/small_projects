@@ -36,19 +36,18 @@ Pseudo code av noe slag
 
 [ etter jeg har telt lengden på en linje ]
 
-nåværende.rad <- 0
-nåværende.kolonne <- 0
+posisjon nåværende <- 0,0
 mellomrom <- 1
 firkant <- 0
 linje_lendge <- get_line_length()
 
 while c <- get_character(nåværende) != EOF
 
-  mellomrom = 0
+  posisjon mellomrom = 0,1
 
   if c != #, continue
 
-  while nåværende.kolonne + mellomrom < linje_lendge
+  while nåværende.kolonne + mellomrom.kolonne < linje_lendge
 
     nabo <- get_character(nåværende + mellomrom)
 
@@ -68,3 +67,28 @@ while c <- get_character(nåværende) != EOF
     nåværende.kolonne = 0
 
   // antar her som noen har sagt at om man prøver å lese etter filen fører til at man EOF uansett
+
+Funka ganske bra, merker litt treghet fra all lesing fra disk. Og det gjør vondt fordi jeg ender med å hente ut samme karakter flere ganger
+
+Hadde nok hatt en VESENTLIG bedre tid om jeg bare lagra alt. og med funksjonen som finner hvor lang en linje er er det ganske enkelt.
+
+1. Finn linje lengden
+2. Les en linje og stapp den inn i en array (trenger ikke tenke så nøye på spesiale karaktere siden jeg kommer til å bruke char_len som guide kan man si
+3. Legg peker til array inn i array of arrays
+3. Gjør dette til EOF, da har jeg en grid hvor jeg kan indeksere etter koordinater.
+
+Jeg trenger ikke sjekke alle firkantene en gang, jeg bryr meg jo bare om de som er #. Loop over oppgaven, hvis det er en # legg til en Tuple i en array med rad og kolonne. Kan slite med å finne uten å loope, men det går fint fordi loop er det mest effektive, jeg har allerede hentet ut alle # og hvor de er og dermed har jeg all informasjonen jeg trenger.
+
+Som i praksis blir, lag en lang liste med posisjon tupler, begynn fra starten, og bare søk fremover (fordi alt før deg er håndtert). [ implementer imorra ].
+
+0,0
+0,1
+0,2
+
+Finner da avstand fra current til candidate (rad og kolonne), sjekke om det
+
+##########################
+
+Del 2
+
+Det holdet fortsatt å bare søke fremover, men hvert søk innebærer at jeg sjekker resten av grafen

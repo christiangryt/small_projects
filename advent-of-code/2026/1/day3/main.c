@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-struct Tuple {
+struct line {
   int char_len;
   int faktisk_len;
 };
@@ -15,9 +15,9 @@ struct posisjon {
 //
 // fp [FILE ptr]
 //{
-struct Tuple get_line_length(FILE *fp) {
+struct line get_line_length(FILE *fp) {
 
-  struct Tuple ut;
+  struct line ut;
 
   // Morsom behaviour fra C er at disse ikke er zeroa
   // trenger derfor disse eller noe lignende
@@ -63,10 +63,15 @@ struct Tuple get_line_length(FILE *fp) {
 // faktisk_len [int]
 //  antall karakterer + escape greier
 //
-int get_character(FILE *fp, struct posisjon pos, int char_len, int faktisk_len) {
+int get_character(FILE *fp, struct posisjon pos, int faktisk_len) {
 
   // regne ut hvilken BYTE vi skal ha
   long offset = pos.rad * faktisk_len + pos.kolonne;
+
+  // flytt peker
+  if (fseek(fp, offset, SEEK_SET) != 0) {
+    return EOF;
+  }
 
   // read from the file
   int c = fgetc(fp);
@@ -75,6 +80,50 @@ int get_character(FILE *fp, struct posisjon pos, int char_len, int faktisk_len) 
   rewind(fp);
 
   return c;
+
+}
+
+// Gitt en posisjon og et mellomrom, sjekk ned og diagonalt etter #. Om begge er sanne (siden den kalles ved funn av #) er det en firkant der. Enkel ass kode, sjekk den ene første den andre ikke no magi
+//
+// FILE [ptr]
+//
+// pos nåværende
+//
+// mellomrom side lengden til firkanten
+//
+// faktisk_len byte lengden
+//
+// return 1 om firkant 0 om ikke
+//
+int sjekk_firkant(
+    FILE *fp,
+    struct posisjon pos,
+    int mellomrom,
+    int faktisk_len
+) {
+
+  // finn karakter rett under pos
+  struct posisjon temp = { .rad = (pos.rad + mellomrom), .kolonne = pos.kolonne };
+  int c = get_character(fp, temp, faktisk_len);
+
+  // hvis ikke # ikke mulig firkant
+  if (c != '#') {
+    return 0;
+  }
+
+  // finn diagonal
+  // oppdater verdiene på samme linje #hacker
+  temp.rad = (pos.rad + mellomrom), temp.kolonne = (pos.kolonne + mellomrom);
+  c = get_character(fp, temp, faktisk_len); // smartere kode hadde jeg sluppet denne duplikaten
+
+  // hvis ikke # ikke mulig firkant
+  if (c != '#') {
+    return 0;
+  }
+
+  // om testene er good return 1
+  // firkanter økes med det som returneres
+  return 1;
 
 }
 
@@ -87,11 +136,69 @@ int main(void) {
     return 0;
   }
 
-  struct Tuple tet = get_line_length(fp);
-  printf("Linjen er %d bytes lang men har %d brukbare.\n", tet.faktisk_len, tet.char_len);
+  struct posisjon current = { .rad = 0, .kolonne = 0 };
+  int mellomrom = 1;
+  int firkant = 0;
+  struct line linje_lengde = get_line_length(fp);
+  struct posisjon candidate_pos = { 0 };
 
-  struct posisjon tt = { .rad = 16, .kolonne = 0 };
-  int dd = get_character(fp, tt, tet.char_len, tet.faktisk_len);
-  printf("På kolonne %d og rad %d ligger karakteren %c\n", tt.kolonne, tt.rad, dd);
+  printf("Linjen er %d bytes lang men har %d brukbare.\n", linje_lengde.faktisk_len, linje_lengde.char_len);
+
+  // read character under pekeren
+  int c;
+  while ((c = get_character(fp, current, linje_lengde.faktisk_len)) != EOF ) {
+
+    // bryr oss bare om #
+    if (c == '#') {
+
+      printf("# på (%d, %d)\n", current.rad, current.kolonne);
+
+      // sjekker fremover til man treffer enden til linjen
+      int nabo;
+      while (current.kolonne + mellomrom < linje_lengde.char_len) {
+
+        // Sett søkemål til riktig kolonne
+        candidate_pos.rad = current.rad;
+        candidate_pos.kolonne = current.kolonne + mellomrom;
+
+        // hent ut symbolet
+        nabo = get_character(fp, candidate_pos, linje_lengde.faktisk_len);
+
+        // kan nå sjekke om det finnes en firkant ved å kalle firkant metoden
+        // nettop fordi vi har nå en "lengde" på en av sidene
+        if (nabo == '#') {
+
+          printf("  Nabo %c\n", nabo);
+
+          int debug = sjekk_firkant(fp, current, mellomrom, linje_lengde.faktisk_len);
+          printf("  Her var det %d firkanter\n", debug);
+
+          // 1 for firkant 0 for ikke så dette er klink
+          firkant += debug;
+
+        }
+
+        // søk neste karakter bortenfor
+        mellomrom ++;
+      }
+    }
+
+    // flytt pekeren uavhengig om det er # der eller ikke
+    current.kolonne ++;
+    mellomrom = 1;
+
+    // peker hadde pekt på linje endepunkt
+    if (current.kolonne == linje_lengde.char_len) {
+
+      // begynn på neste rad fra 0
+      current.rad ++;
+      current.kolonne = 0;
+      
+
+    }
+  }
+
+  //firkant = sjekk_firkant(fp, current, 1, linje_lengde.faktisk_len);
+  printf("Det er %d firkanter", firkant);
 
 }
